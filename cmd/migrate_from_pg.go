@@ -4,6 +4,7 @@ package cmd
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"os"
 	"os/signal"
@@ -646,7 +647,18 @@ func keyToString(val any) string {
 	if b, ok := val.([]byte); ok {
 		return string(b)
 	}
-	return fmt.Sprint(val)
+	return fmt.Sprint(unwrapValuer(val))
+}
+
+// unwrapValuer returns the plain value of pgtype structs such as Numeric, Interval and Time.
+// Printing those structs directly gives their Go fields, not the PostgreSQL value.
+func unwrapValuer(val any) any {
+	if valuer, ok := val.(driver.Valuer); ok {
+		if v, err := valuer.Value(); err == nil {
+			return v
+		}
+	}
+	return val
 }
 
 func tryFormatAsUUID(val any) (string, bool) {
@@ -688,6 +700,6 @@ func sanitizeValue(val any) any {
 		}
 		return newMap
 	default:
-		return fmt.Sprint(v)
+		return fmt.Sprint(unwrapValuer(v))
 	}
 }
