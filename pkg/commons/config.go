@@ -32,6 +32,7 @@ type PineconeConfig struct {
 	APIKey      string `required:"true"  help:"Pinecone API key for authentication"`
 	Namespace   string `help:"Namespace of the partition to migrate"`
 	ServiceHost string `help:"Pinecone service host URL. Optional."`
+	Embed       string `help:"How to fill the vectors that Pinecone generates from text fields, since it does not return them. 'none' leaves them empty. 'pinecone' embeds the text again with the field's model, using your Pinecone embedding quota." enum:"none,pinecone" default:"none"`
 }
 
 type ChromaConfig struct {
